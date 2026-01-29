@@ -1,0 +1,9 @@
+services:
+  img-migrate-next:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ./:/repo
+    working_dir: /repo
+    entrypoint: ["python", "/repo/img_migrate.py"]
