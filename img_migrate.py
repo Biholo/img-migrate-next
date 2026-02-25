@@ -182,6 +182,7 @@ def convert_images(
     quality_avif: int,
     lossless_for_alpha: bool,
     dry_run: bool,
+    delete_originals: bool,
 ) -> Tuple[List[ConvertItem], Dict[Path, Path]]:
     """
     Retourne (report_items, map_src_to_dst) uniquement pour ceux convertis/présents.
@@ -216,6 +217,9 @@ def convert_images(
                 else:
                     raise ValueError(f"Unsupported format: {fmt}")
                 item.sha1_after = sha1_file(dst)
+                # Delete original after successful conversion
+                if delete_originals:
+                    src.unlink()
             src_to_dst[src] = dst
         except Exception as e:
             item.action = "error"
@@ -343,6 +347,8 @@ def main() -> int:
     ap.add_argument("--quality-avif", type=int, default=60, help="Qualité AVIF (plugin Pillow)")
     ap.add_argument("--lossless-for-alpha", action="store_true",
                     help="WEBP lossless pour images avec alpha (souvent PNG)")
+    ap.add_argument("--delete-originals", action="store_true",
+                    help="Supprime les images sources après conversion réussie")
     args = ap.parse_args()
 
     root = Path(args.root).resolve()
@@ -368,6 +374,7 @@ def main() -> int:
         quality_avif=args.quality_avif,
         lossless_for_alpha=args.lossless_for_alpha,
         dry_run=args.dry_run,
+        delete_originals=args.delete_originals,
     )
 
     # Patch code
